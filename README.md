@@ -1,6 +1,6 @@
 # Pure-Kernel Lean 4 Sum-of-Squares Proof of $F_8 \ge 0$, the Degree-8 Dual Smale Conjecture, and the Sharp Threshold $F_n \ge 0 \iff n \le 8$
 
-This repository contains the **unconditional, pure-kernel Lean 4.36.0** formalization of:
+This repository contains the **unconditional, pure-kernel Lean 4.36.0** formalization and accompanying preprint ([`paper/main.pdf`](paper/main.pdf) | [LaTeX source](paper/main.tex)) of:
 
 1. **Global Weighted $L^2$ Dual Smale Inequality in Degree $n = 8$ ($F_8 \ge 0$)** (`DualSmaleLp.degree8_weighted_L2_global`):
    $$\sum_{j=1}^{7} |w_j|^{12} \le \sum_{j=1}^{7} |w_j|^{12} |8 Q_j(w)|^2 \qquad (\forall w \in (\mathbb{C}^\times)^7),$$
