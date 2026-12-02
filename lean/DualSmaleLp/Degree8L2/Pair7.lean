@@ -26,7 +26,8 @@ theorem pair_7_eval (w : Fin 7 → ℂ) :
   have hsum := n8EvalTreeRe_eq_evalListRe w _ expected_pair_7 sum_pshards_7
   simp only [n8EvalTreeRe_addList, n8EvalTreeRe_eq_zero_of_isZero w n8SeedTree n8SeedTree_isZero, zero_add] at hsum
   change n8EvalListRe w pshard_7_0 + n8EvalListRe w pshard_7_1 + n8EvalListRe w pshard_7_2 + n8EvalListRe w pshard_7_3 = n8EvalListRe w expected_pair_7 at hsum
-  rw [← n8EvalPairCrossRe_self, hfull, hsplit]
+  have hL := congrArg (fun ts => n8EvalPairCrossRe w ts pairTerms_7) (hfull.trans hsplit)
+  rw [← n8EvalPairCrossRe_self, hL]
   simp only [n8EvalPairCrossRe_append_left]
   rw [pair_7_c0_eval w]
   rw [pair_7_c1_eval w]

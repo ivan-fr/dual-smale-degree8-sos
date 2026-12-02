@@ -400,6 +400,15 @@ theorem degree9_weighted_L2_counterexample :
     rw [hwj]
   have hfun_div : (fun k : Fin 8 => w k / z) = (fun j : Fin 8 => if j = 0 then z⁻¹ else 1) := by
     ext k; by_cases hk : k = 0 <;> simp [w, hk, div_self hz_ne]
+  have hc0 : Nat.choose 7 0 = 1 := by decide
+  have hc1 : Nat.choose 7 1 = 7 := by decide
+  have hc2 : Nat.choose 7 2 = 21 := by decide
+  have hc3 : Nat.choose 7 3 = 35 := by decide
+  have hc4 : Nat.choose 7 4 = 35 := by decide
+  have hc5 : Nat.choose 7 5 = 21 := by decide
+  have hc6 : Nat.choose 7 6 = 7 := by decide
+  have hc7 : Nat.choose 7 7 = 1 := by decide
+  have hc8 : Nat.choose 7 8 = 0 := by decide
   have h9q0 : (9 : ℂ) * dualSmaleQuotient 9 w 0 =
       9 - (9 / 2 : ℂ) * (1 + 7 * z) + 3 * (7 * z + 21 * z ^ 2) -
       (9 / 4 : ℂ) * (21 * z ^ 2 + 35 * z ^ 3) + (9 / 5 : ℂ) * (35 * z ^ 3 + 35 * z ^ 4) -
@@ -416,8 +425,8 @@ theorem degree9_weighted_L2_counterexample :
     have he7 := elemSym_bimodal 7 1 z 6
     have he8 := elemSym_bimodal 7 1 z 7
     dsimp only [w]
-    rw [he1, he2, he3, he4, he5, he6, he7, he8]
-    norm_num [Nat.choose]
+    rw [he1, he2, he3, he4, he5, he6, he7, he8, hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8]
+    norm_num
     ring
   have h9q1 : ∀ j : Fin 8, j ≠ 0 →
       (9 : ℂ) * dualSmaleQuotient 9 w j = (1 / 8 : ℂ) * (9 - z⁻¹) := by
@@ -432,8 +441,8 @@ theorem degree9_weighted_L2_counterexample :
     have hd6 := elemSym_bimodal 7 z⁻¹ 1 5
     have hd7 := elemSym_bimodal 7 z⁻¹ 1 6
     have hd8 := elemSym_bimodal 7 z⁻¹ 1 7
-    rw [hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8]
-    norm_num [Nat.choose]
+    rw [hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8]
+    norm_num
     ring
   have hq1_norm : ‖(1 / 8 : ℂ) * (9 - z⁻¹)‖ ^ 2 = (1 / 64 : ℝ) * ((9 - 16 / 53 : ℝ) ^ 2 + (56 / 53 : ℝ) ^ 2) := by
     have hzinv : z⁻¹ = ⟨16 / 53, -(56 / 53)⟩ := by

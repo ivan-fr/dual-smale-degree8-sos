@@ -95,7 +95,7 @@ private lemma n8EvalSingleSqR_h8Terms (w : Fin 7 → ℂ) :
     unfold P8 n8EvalBasisElem n8H8Terms n8EvalSqTerm
     rw [he1, he2, he3, he4, he5, he6]
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, n8EvalMon, n8QVar,
-      Int.cast_ofNat, Int.cast_neg, pow_zero]
+      Int.cast_ofNat, Int.cast_neg, pow_zero, pow_one, mul_one, add_zero]
     norm_num
     ring
   rw [hinner]
