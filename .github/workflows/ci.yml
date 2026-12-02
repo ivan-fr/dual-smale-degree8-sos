@@ -1,0 +1,230 @@
+name: CI — Pure Lean 4.36.0 Degree-8 SOS Verification & Axiom Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  stage1-core:
+    name: Stage 1 — Defs, Core, Seed & Data Modules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache & build Stage 1
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build -j 2 DualSmaleLp.Defs DualSmaleLp.Degree8L2.Core DualSmaleLp.Degree8L2.Seed DualSmaleLp.Degree8L2.BlockS51Data DualSmaleLp.Degree8L2.BlockS33eData DualSmaleLp.Degree8L2.BlockS42Data DualSmaleLp.Degree8L2.Pair0Data DualSmaleLp.Degree8L2.Pair1Data DualSmaleLp.Degree8L2.Pair2Data DualSmaleLp.Degree8L2.Pair3Data DualSmaleLp.Degree8L2.Pair4Data DualSmaleLp.Degree8L2.Pair5Data DualSmaleLp.Degree8L2.Pair6Data DualSmaleLp.Degree8L2.Pair7Data
+      - name: Package Stage 1 artifacts
+        run: tar -czf s1-core.tar.gz -C lean .lake/build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s1-core
+          path: s1-core.tar.gz
+          retention-days: 1
+
+  stage2-blocks:
+    name: Stage 2 (Block) — ${{ matrix.shard }}
+    needs: stage1-core
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: BlockS60
+            target: DualSmaleLp.Degree8L2.BlockS60
+          - shard: BlockS33o
+            target: DualSmaleLp.Degree8L2.BlockS33o
+          - shard: BlockS51DD
+            target: DualSmaleLp.Degree8L2.BlockS51DD
+          - shard: BlockS51G0
+            target: DualSmaleLp.Degree8L2.BlockS51G0
+          - shard: BlockS51G1
+            target: DualSmaleLp.Degree8L2.BlockS51G1
+          - shard: BlockS33eDD
+            target: DualSmaleLp.Degree8L2.BlockS33eDD
+          - shard: BlockS33eG0
+            target: DualSmaleLp.Degree8L2.BlockS33eG0
+          - shard: BlockS33eG1
+            target: DualSmaleLp.Degree8L2.BlockS33eG1
+          - shard: BlockS33eG2
+            target: DualSmaleLp.Degree8L2.BlockS33eG2
+          - shard: BlockS42DD
+            target: DualSmaleLp.Degree8L2.BlockS42DD
+          - shard: BlockS42G0
+            target: DualSmaleLp.Degree8L2.BlockS42G0
+          - shard: BlockS42G1
+            target: DualSmaleLp.Degree8L2.BlockS42G1
+          - shard: BlockS42G2
+            target: DualSmaleLp.Degree8L2.BlockS42G2
+          - shard: BlockS42G3
+            target: DualSmaleLp.Degree8L2.BlockS42G3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: s1-core
+      - name: Restore Stage 1 artifacts
+        run: tar -xzf s1-core.tar.gz -C lean
+      - name: Build block shard (${{ matrix.shard }})
+        working-directory: lean
+        run: lake build -j 1 ${{ matrix.target }}
+      - name: Package block shard artifacts
+        working-directory: lean
+        run: |
+          shopt -s nullglob
+          tar -czf ../s2-${{ matrix.shard }}.tar.gz \
+            .lake/build/lib/lean/DualSmaleLp/Degree8L2/${{ matrix.shard }}.* \
+            .lake/build/ir/DualSmaleLp/Degree8L2/${{ matrix.shard }}.*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s2-${{ matrix.shard }}
+          path: s2-${{ matrix.shard }}.tar.gz
+          retention-days: 1
+
+  stage3-pairs:
+    name: Stage 3 (Pair) — ${{ matrix.shard }}
+    needs: stage1-core
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: Pair0C0
+            target: DualSmaleLp.Degree8L2.Pair0C0
+          - shard: Pair0C1
+            target: DualSmaleLp.Degree8L2.Pair0C1
+          - shard: Pair0C2
+            target: DualSmaleLp.Degree8L2.Pair0C2
+          - shard: Pair0C3
+            target: DualSmaleLp.Degree8L2.Pair0C3
+          - shard: Pair1C0
+            target: DualSmaleLp.Degree8L2.Pair1C0
+          - shard: Pair1C1
+            target: DualSmaleLp.Degree8L2.Pair1C1
+          - shard: Pair1C2
+            target: DualSmaleLp.Degree8L2.Pair1C2
+          - shard: Pair1C3
+            target: DualSmaleLp.Degree8L2.Pair1C3
+          - shard: Pair2C0
+            target: DualSmaleLp.Degree8L2.Pair2C0
+          - shard: Pair2C1
+            target: DualSmaleLp.Degree8L2.Pair2C1
+          - shard: Pair2C2
+            target: DualSmaleLp.Degree8L2.Pair2C2
+          - shard: Pair2C3
+            target: DualSmaleLp.Degree8L2.Pair2C3
+          - shard: Pair3C0
+            target: DualSmaleLp.Degree8L2.Pair3C0
+          - shard: Pair3C1
+            target: DualSmaleLp.Degree8L2.Pair3C1
+          - shard: Pair3C2
+            target: DualSmaleLp.Degree8L2.Pair3C2
+          - shard: Pair3C3
+            target: DualSmaleLp.Degree8L2.Pair3C3
+          - shard: Pair4C0
+            target: DualSmaleLp.Degree8L2.Pair4C0
+          - shard: Pair4C1
+            target: DualSmaleLp.Degree8L2.Pair4C1
+          - shard: Pair4C2
+            target: DualSmaleLp.Degree8L2.Pair4C2
+          - shard: Pair4C3
+            target: DualSmaleLp.Degree8L2.Pair4C3
+          - shard: Pair5C0
+            target: DualSmaleLp.Degree8L2.Pair5C0
+          - shard: Pair5C1
+            target: DualSmaleLp.Degree8L2.Pair5C1
+          - shard: Pair5C2
+            target: DualSmaleLp.Degree8L2.Pair5C2
+          - shard: Pair5C3
+            target: DualSmaleLp.Degree8L2.Pair5C3
+          - shard: Pair6C0
+            target: DualSmaleLp.Degree8L2.Pair6C0
+          - shard: Pair6C1
+            target: DualSmaleLp.Degree8L2.Pair6C1
+          - shard: Pair6C2
+            target: DualSmaleLp.Degree8L2.Pair6C2
+          - shard: Pair6C3
+            target: DualSmaleLp.Degree8L2.Pair6C3
+          - shard: Pair7C0
+            target: DualSmaleLp.Degree8L2.Pair7C0
+          - shard: Pair7C1
+            target: DualSmaleLp.Degree8L2.Pair7C1
+          - shard: Pair7C2
+            target: DualSmaleLp.Degree8L2.Pair7C2
+          - shard: Pair7C3
+            target: DualSmaleLp.Degree8L2.Pair7C3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: s1-core
+      - name: Restore Stage 1 artifacts
+        run: tar -xzf s1-core.tar.gz -C lean
+      - name: Build pair shard (${{ matrix.shard }})
+        working-directory: lean
+        run: lake build -j 1 ${{ matrix.target }}
+      - name: Package pair shard artifacts
+        working-directory: lean
+        run: |
+          shopt -s nullglob
+          tar -czf ../s3-${{ matrix.shard }}.tar.gz \
+            .lake/build/lib/lean/DualSmaleLp/Degree8L2/${{ matrix.shard }}.* \
+            .lake/build/ir/DualSmaleLp/Degree8L2/${{ matrix.shard }}.*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s3-${{ matrix.shard }}
+          path: s3-${{ matrix.shard }}.tar.gz
+          retention-days: 1
+
+  stage4-verify:
+    name: Stage 4 — Assemble Identity, Degree8L2Global & Audit All Axioms
+    needs: [stage1-core, stage2-blocks, stage3-pairs]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Restore all build artifacts
+        run: |
+          tar -xzf artifacts/s1-core/s1-core.tar.gz -C lean
+          for f in artifacts/s2-*/s2-*.tar.gz artifacts/s3-*/s3-*.tar.gz; do
+            tar -xzf "$f" -C lean
+          done
+      - name: Build final assemblers, Identity, Degree8L2Global & DualSmaleLp
+        working-directory: lean
+        run: lake build -j 2 DualSmaleLp
+      - name: Audit axioms & forbid sorry/admit/native_decide
+        working-directory: lean
+        run: |
+          ! grep -rnE '\b(sorry|admit|native_decide|axiom)\b' DualSmaleLp/ DualSmaleLp.lean
+          lake env lean check_axioms.lean | tee axioms.log
+          ! grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log

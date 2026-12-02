@@ -1,0 +1,4 @@
+lean/.lake/
+*.tar.gz
+.DS_Store
+__pycache__/
