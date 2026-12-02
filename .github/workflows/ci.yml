@@ -20,7 +20,7 @@ jobs:
         working-directory: lean
         run: |
           lake exe cache get
-          lake build -j 2 DualSmaleLp.Defs DualSmaleLp.Degree8L2.Core DualSmaleLp.Degree8L2.Seed DualSmaleLp.Degree8L2.BlockS51Data DualSmaleLp.Degree8L2.BlockS33eData DualSmaleLp.Degree8L2.BlockS42Data DualSmaleLp.Degree8L2.Pair0Data DualSmaleLp.Degree8L2.Pair1Data DualSmaleLp.Degree8L2.Pair2Data DualSmaleLp.Degree8L2.Pair3Data DualSmaleLp.Degree8L2.Pair4Data DualSmaleLp.Degree8L2.Pair5Data DualSmaleLp.Degree8L2.Pair6Data DualSmaleLp.Degree8L2.Pair7Data
+          lake build DualSmaleLp.Defs DualSmaleLp.Degree8L2.Core DualSmaleLp.Degree8L2.Seed DualSmaleLp.Degree8L2.BlockS51Data DualSmaleLp.Degree8L2.BlockS33eData DualSmaleLp.Degree8L2.BlockS42Data DualSmaleLp.Degree8L2.Pair0Data DualSmaleLp.Degree8L2.Pair1Data DualSmaleLp.Degree8L2.Pair2Data DualSmaleLp.Degree8L2.Pair3Data DualSmaleLp.Degree8L2.Pair4Data DualSmaleLp.Degree8L2.Pair5Data DualSmaleLp.Degree8L2.Pair6Data DualSmaleLp.Degree8L2.Pair7Data
       - name: Package Stage 1 artifacts
         run: tar -czf s1-core.tar.gz -C lean .lake/build
       - uses: actions/upload-artifact@v4
@@ -81,7 +81,7 @@ jobs:
         run: tar -xzf s1-core.tar.gz -C lean
       - name: Build block shard (${{ matrix.shard }})
         working-directory: lean
-        run: lake build -j 1 ${{ matrix.target }}
+        run: lake build ${{ matrix.target }}
       - name: Package block shard artifacts
         working-directory: lean
         run: |
@@ -183,7 +183,7 @@ jobs:
         run: tar -xzf s1-core.tar.gz -C lean
       - name: Build pair shard (${{ matrix.shard }})
         working-directory: lean
-        run: lake build -j 1 ${{ matrix.target }}
+        run: lake build ${{ matrix.target }}
       - name: Package pair shard artifacts
         working-directory: lean
         run: |
@@ -221,7 +221,7 @@ jobs:
           done
       - name: Build final assemblers, Identity, Degree8L2Global & DualSmaleLp
         working-directory: lean
-        run: lake build -j 2 DualSmaleLp
+        run: lake build DualSmaleLp
       - name: Audit axioms & forbid sorry/admit/native_decide
         working-directory: lean
         run: |

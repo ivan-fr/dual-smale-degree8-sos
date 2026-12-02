@@ -28,6 +28,6 @@ GitHub Actions builds all 46 micro-shards in parallel across low-RAM single-thre
 ```bash
 cd lean
 lake exe cache get
-lake build -j 1 DualSmaleLp
+lake build DualSmaleLp
 lake env lean check_axioms.lean
 ```
