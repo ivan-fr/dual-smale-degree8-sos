@@ -344,7 +344,14 @@ private lemma elemSym_bimodal (m : ℕ) (a b : ℂ) :
       · have hci : i.castSucc ≠ (0 : Fin (m + 2)) := by
           intro h; apply hi; apply Fin.ext; simpa using congrArg Fin.val h
         simp [hi, hci]
-    simp only [elemSym, hlast, ↓reduceIte, hcast]
+    have hstep : elemSym (m + 2) (fun j : Fin (m + 2) => if j = 0 then a else b) (k + 1) =
+        elemSym (m + 1) (fun i : Fin (m + 1) => if i = 0 then a else b) (k + 1) +
+        b * elemSym (m + 1) (fun i : Fin (m + 1) => if i = 0 then a else b) k := by
+      change elemSym (m + 1) (fun i => (fun j : Fin (m + 2) => if j = 0 then a else b) i.castSucc) (k + 1) +
+        (if Fin.last (m + 1) = (0 : Fin (m + 2)) then a else b) *
+          elemSym (m + 1) (fun i => (fun j : Fin (m + 2) => if j = 0 then a else b) i.castSucc) k = _
+      rw [hcast, if_neg hlast]
+    rw [hstep]
     cases k with
     | zero =>
       rw [ih 0, elemSym_zero_right]
@@ -384,15 +391,16 @@ theorem degree9_weighted_L2_counterexample :
     rw [h, hz_nsq]
   have hsum_rhs : ∑ j : Fin 8, ‖w j‖ ^ 14 = 1 + 7 * (53 / 64 : ℝ) ^ 7 := by
     simp [Fin.sum_univ_eight, w, hz14]
+    ring
   have hq0 : (9 : ℂ) * dualSmaleQuotient 9 w 0 =
-      ∑ m ∈ Finset.range 9, (9 : ℂ) * ((-1 : ℂ) ^ m / ((m : ℂ) + 1) * elemSym 8 w m) := by
+      ∑ m ∈ Finset.range 9, (9 : ℂ) * ((-1 : ℂ) ^ m / ((m + 1 : ℕ) : ℂ) * elemSym 8 w m) := by
     unfold dualSmaleQuotient
     rw [Finset.mul_sum]
     have hw0 : (fun k : Fin 8 => w k / w 0) = w := by ext k; simp [w]
     rw [hw0]
   have hq1 : ∀ j : Fin 8, j ≠ 0 →
       (9 : ℂ) * dualSmaleQuotient 9 w j =
-      ∑ m ∈ Finset.range 9, (9 : ℂ) * ((-1 : ℂ) ^ m / ((m : ℂ) + 1) * elemSym 8 (fun k => w k / z) m) := by
+      ∑ m ∈ Finset.range 9, (9 : ℂ) * ((-1 : ℂ) ^ m / ((m + 1 : ℕ) : ℂ) * elemSym 8 (fun k => w k / z) m) := by
     intro j hj
     unfold dualSmaleQuotient
     rw [Finset.mul_sum]
@@ -453,7 +461,6 @@ theorem degree9_weighted_L2_counterexample :
     have h18 : ‖(1 / 8 : ℂ)‖ ^ 2 = 1 / 64 := by rw [hnorm_sq]; simp; norm_num
     rw [h18, hnorm_sq]
     simp
-    norm_num
   have hz2 : z ^ 2 = ⟨-(45 / 64), 7 / 16⟩ := by
     rw [sq]; apply Complex.ext <;> simp [z] <;> norm_num
   have hz3 : z ^ 3 = ⟨-(143 / 256), -(259 / 512)⟩ := by
