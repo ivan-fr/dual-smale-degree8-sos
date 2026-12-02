@@ -23,6 +23,9 @@ import DualSmaleLp.Degree8L2.Pair7
 namespace DualSmaleLp
 namespace Deg8
 
+set_option maxRecDepth 200000
+set_option maxHeartbeats 8000000
+
 private theorem n8Valid_h8 : n8ValidSqTerms n8H8Terms = true := rfl
 private theorem n8Valid_uniq : n8ValidPairTerms n8UniqTerms = true := rfl
 

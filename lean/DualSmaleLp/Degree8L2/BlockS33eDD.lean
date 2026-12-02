@@ -8,6 +8,9 @@ import DualSmaleLp.Degree8L2.BlockS33eData
 namespace DualSmaleLp
 namespace Deg8
 
+set_option maxRecDepth 200000
+set_option maxHeartbeats 8000000
+
 set_option maxHeartbeats 4000000 in
 private theorem sym_s33e : n8IsSymMat 63 G_s33e = true := rfl
 
