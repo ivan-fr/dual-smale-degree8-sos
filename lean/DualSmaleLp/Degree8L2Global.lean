@@ -449,9 +449,9 @@ theorem degree9_weighted_L2_counterexample :
       apply mul_left_cancel₀ hz_ne
       rw [mul_inv_cancel₀ hz_ne]
       apply Complex.ext <;> simp [z] <;> norm_num
-    rw [hzinv, norm_mul, mul_pow, hnorm_sq]
-    have h18 : ‖(1 / 8 : ℂ)‖ ^ 2 = 1 / 64 := by rw [hnorm_sq]; norm_num
-    rw [h18]
+    rw [hzinv, norm_mul, mul_pow]
+    have h18 : ‖(1 / 8 : ℂ)‖ ^ 2 = 1 / 64 := by rw [hnorm_sq]; simp; norm_num
+    rw [h18, hnorm_sq]
     simp
     norm_num
   have hz2 : z ^ 2 = ⟨-(45 / 64), 7 / 16⟩ := by
@@ -473,10 +473,17 @@ theorem degree9_weighted_L2_counterexample :
       ‖(9 : ℂ) * dualSmaleQuotient 9 w 0‖ ^ 2 +
       7 * (53 / 64 : ℝ) ^ 7 * ((1 / 64 : ℝ) * ((9 - 16 / 53 : ℝ) ^ 2 + (56 / 53 : ℝ) ^ 2)) := by
     rw [Fin.sum_univ_eight]
-    simp only [w, ↓reduceIte, Fin.isValue, Fin.one_eq_zero_iff, Fin.reduceEq, not_false_eq_true,
-      norm_one, one_pow, one_mul, hz14]
     rw [h9q1 1 (by decide), h9q1 2 (by decide), h9q1 3 (by decide), h9q1 4 (by decide),
       h9q1 5 (by decide), h9q1 6 (by decide), h9q1 7 (by decide), hq1_norm]
+    have hw0 : w 0 = 1 := rfl
+    have hw1 : w 1 = z := rfl
+    have hw2 : w 2 = z := rfl
+    have hw3 : w 3 = z := rfl
+    have hw4 : w 4 = z := rfl
+    have hw5 : w 5 = z := rfl
+    have hw6 : w 6 = z := rfl
+    have hw7 : w 7 = z := rfl
+    rw [hw0, hw1, hw2, hw3, hw4, hw5, hw6, hw7, norm_one, one_pow, one_mul, hz14]
     ring
   rw [hsum_lhs, hsum_rhs, h9q0_val, hnorm_sq]
   simp
