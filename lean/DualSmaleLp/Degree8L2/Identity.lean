@@ -103,7 +103,7 @@ private lemma n8EvalSingleSqR_h8Terms (w : Fin 7 → ℂ) :
 private lemma n8EvalPairSqR_uniqTerms (w : Fin 7 → ℂ) :
     ((7 * n8WUniq : ℝ) / (n8LConst : ℝ)) * n8EvalPairSqR w n8UniqTerms = deg8GlobalUniqSq w := by
   unfold n8EvalPairSqR deg8GlobalUniqSq
-  congr 1
+  apply congrArg (((7 * n8WUniq : ℝ) / (n8LConst : ℝ)) * ·)
   apply Finset.sum_congr rfl; intro j _
   apply Finset.sum_congr rfl; intro l _
   have hinner : (n8UniqTerms.map fun s => n8EvalPairTerm w s j l).sum =
@@ -149,11 +149,11 @@ theorem H8_exact_sos (w : Fin 7 → ℂ) :
     ← pair_4_eval w, ← pair_5_eval w, ← pair_6_eval w, ← pair_7_eval w] at hzero
   have h47 : (n8EvalMon w [47]).re = (1 / 7 : ℝ) * ∑ j : Fin 7, ‖w j‖ ^ 12 := by
     have hm : n8EvalMon w [47] = qsum7 w 6 6 := by
-      simp only [n8EvalMon, n8QVar, mul_one]; norm_num
+      simp only [n8EvalMon, n8QVar, mul_one]
     rw [hm]
     have hq := qsum7_six_six_eq_sum_norm_pow_twelve w
     have hq' : qsum7 w 6 6 = (((1 / 7 : ℝ) * ∑ j : Fin 7, ‖w j‖ ^ 12 : ℝ) : ℂ) := by
-      push_cast; linear_combination hq / 7
+      push_cast at hq ⊢; linear_combination hq / 7
     rw [hq', Complex.ofReal_re]
   rw [h47] at hzero
   have hH8' : n8EvalSingleSqR w n8H8Terms = (1 / 7 : ℝ) * ∑ j : Fin 7, ‖P8 w j‖ ^ 2 := by
